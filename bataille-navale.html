@@ -220,6 +220,8 @@
   .cell.preview-bad { background: rgba(255, 90, 95, .5); outline: 2px solid var(--hit); }
   @keyframes pop { 0% { transform: scale(.4); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 
+  /* Raccourcis clavier : inutiles sur écran tactile */
+  @media (hover: none), (pointer: coarse) { .kbd-only { display: none; } }
   .controls {
     display: flex;
     flex-wrap: wrap;
@@ -381,7 +383,7 @@
   </div>
 
   <div class="controls">
-    <button id="btnRotate">Pivoter (R) — Horizontal</button>
+    <button id="btnRotate">Pivoter <span class="kbd-only">(R)</span> — Horizontal</button>
     <button id="btnRandom">Placement aléatoire</button>
     <button id="btnStart" class="primary" disabled>Démarrer la bataille</button>
     <button id="btnReset" class="primary hidden">Rejouer</button>
@@ -389,8 +391,8 @@
   </div>
 
   <footer>
-    Clique sur une case de <b>ta flotte</b> pour poser un navire ·
-    <kbd>R</kbd> pour l'orienter. Pendant la bataille, tire dans les <b>eaux adverses</b>.
+    Choisis une case de <b>ta flotte</b> pour poser un navire<span class="kbd-only"> ·
+    <kbd>R</kbd> pour l'orienter</span>. Pendant la bataille, tire dans les <b>eaux adverses</b>.
   </footer>
 </div>
 
@@ -814,7 +816,7 @@
       busy = true;
       setStatus("À l'eau. On change de joueur…", "turn-enemy");
       setTimeout(() => {
-        showPass(sides[attacker].name, () => {
+        showPass(sides[attacker].name + ", à toi de tirer", () => {
           viewerSide = attacker;
           busy = false;
           render();
@@ -1006,7 +1008,7 @@
     gameEl.classList.remove("hidden");
     if (m === "pvp") {
       hideAll();
-      showPass(sides.A.name + " place sa flotte", () => beginPlacement());
+      showPass(sides.A.name + ", à toi de placer ta flotte", () => beginPlacement());
     } else {
       beginPlacement();
     }
@@ -1016,7 +1018,7 @@
     phase = "placement"; document.body.dataset.phase = phase;
     placeIndex = 0;
     orientation = "H";
-    btnRotate.textContent = "Pivoter (R) — Horizontal";
+    btnRotate.innerHTML = 'Pivoter <span class="kbd-only">(R)</span> — Horizontal';
     setControls("placement");
     btnStart.disabled = true;
     btnStart.textContent = (mode === "cpu")
@@ -1040,7 +1042,7 @@
       enterBattle();
     } else if (currentPlacer === "A") {
       currentPlacer = "B";
-      showPass(sides.B.name + " place sa flotte", () => beginPlacement());
+      showPass(sides.B.name + ", à toi de placer ta flotte", () => beginPlacement());
     } else {
       enterBattle();
     }
@@ -1057,7 +1059,7 @@
       setStatus("La bataille commence ! Tire dans les eaux ennemies.", "turn-you");
     } else {
       busy = true;
-      showPass(sides.A.name + " ouvre le feu", () => {
+      showPass(sides.A.name + ", à toi d'ouvrir le feu", () => {
         viewerSide = "A";
         busy = false;
         render();
@@ -1068,7 +1070,7 @@
 
   function toggleOrientation() {
     orientation = orientation === "H" ? "V" : "H";
-    btnRotate.textContent = "Pivoter (R) — " + (orientation === "H" ? "Horizontal" : "Vertical");
+    btnRotate.innerHTML = 'Pivoter <span class="kbd-only">(R)</span> — ' + (orientation === "H" ? "Horizontal" : "Vertical");
   }
 
   function backToMenu() {
@@ -1080,8 +1082,8 @@
   }
 
   // ---- Pass overlay ----
-  function showPass(name, cb) {
-    passMsg.textContent = name + " — à toi de jouer";
+  function showPass(msg, cb) {
+    passMsg.textContent = msg;
     passCb = cb;
     passOverlay.classList.remove("hidden");
   }
