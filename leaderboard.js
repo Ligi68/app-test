@@ -423,7 +423,7 @@
     body.appendChild(el("div", "lb-sec", "<span>Par jeu</span>"));
     body.appendChild(el("div", "lb-xpsmall", "🐍 Snake — " + p.games.snake.plays + " parties · record " + p.games.snake.best));
     body.appendChild(el("div", "lb-xpsmall", "🚢 Bataille — " + p.games.bataille.plays + " parties · " + (p.games.bataille.wins || 0) + " victoires"));
-    body.appendChild(el("div", "lb-xpsmall", "⛳ Golf — " + p.games.golf.plays + " parcours · record " + (p.games.golf.best || "—") + " coups"));
+    body.appendChild(el("div", "lb-xpsmall", "⛳ Golf — " + p.games.golf.plays + " parcours · " + (p.games.golf.best ? "record " + p.games.golf.best + " coups" : "pas encore de record")));
     body.appendChild(el("div", "lb-xpsmall", "💣 Bombes — " + p.games.bombes.plays + " grilles · niveau " + (p.games.bombes.level || 1)));
   }
   function stat(v, l) { var s = el("div", "lb-stat"); s.appendChild(el("div", "v", v)); s.appendChild(el("div", "l", l)); return s; }

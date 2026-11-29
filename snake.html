@@ -88,6 +88,7 @@
   }
   button:not(.primary):hover:not(:disabled) { background: #274b6b; border-color: var(--snake); }
   button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
   button.primary { background: linear-gradient(135deg, var(--snake), #10b981); color: #04261a; border: none; }
   button.primary:hover { filter: brightness(1.08); }
 
@@ -112,6 +113,7 @@
   .dpad .right { grid-column: 3; grid-row: 2; }
   .dpad .down { grid-column: 2; grid-row: 3; }
 
+  @media (hover: none), (pointer: coarse) { .kbd-only { display: none; } }
   footer { margin-top: 22px; color: var(--muted); font-size: .78rem; text-align: center; max-width: 420px; }
 
   /* Téléphone court (portrait) : on gagne de la hauteur pour garder le plateau entier */
@@ -181,7 +183,7 @@
 </div>
 
 <footer>
-  <kbd>Espace</kbd> ou <kbd>P</kbd> pour mettre en pause · La vitesse augmente à mesure que tu grandis.
+  <span class="kbd-only"><kbd>Espace</kbd> ou <kbd>P</kbd> pour mettre en pause · </span>La vitesse augmente à mesure que tu grandis.
 </footer>
 
 <script src="./leaderboard.js"></script>
@@ -417,7 +419,7 @@
     if (paused) {
       running = false;
       clearTimeout(timer);
-      btnPause.textContent = "Reprendre";
+      btnPause.disabled = true; // « Reprendre » est sur le plateau : pas de doublon
       ovIcon.textContent = "⏸️";
       ovMsg.textContent = "Pause";
       ovSub.textContent = "Score : " + score;
@@ -425,7 +427,7 @@
       overlay.classList.remove("hidden");
     } else {
       running = true;
-      btnPause.textContent = "Pause";
+      btnPause.disabled = false;
       overlay.classList.add("hidden");
       timer = setTimeout(loop, speed);
     }
@@ -475,6 +477,11 @@
   window.addEventListener("resize", resize);
 
   // ---- Init ----
+  if (window.matchMedia("(hover: none), (pointer: coarse)").matches) {
+    ovSub.textContent = "Utilise les flèches sous le plateau pour diriger le serpent.";
+  } else {
+    ovSub.textContent = "Flèches ou ZQSD/WASD pour diriger le serpent.";
+  }
   resize();
 })();
 </script>
