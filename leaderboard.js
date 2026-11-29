@@ -198,8 +198,9 @@
     pushProfile(p); pushDaily(p, gained + bonus);
 
     var res = { gained: gained, bonus: bonus, badges: newly, level: LB.levelFor(p.xp), xp: p.xp };
-    toastXP(res);
-    if (p.plays === 1 && !LB.getName()) setTimeout(function () { LB.openProfile("profil"); }, 900);
+    // Première partie sans pseudo : on le propose dans le toast plutôt que d'ouvrir
+    // le profil d'office, pour ne pas cacher l'écran de fin de partie.
+    toastXP(res, p.plays === 1 && !LB.getName());
     return res;
   };
 
@@ -246,7 +247,7 @@
   //  XP toast
   // =========================================================================
   var toastEl = null;
-  function toastXP(res) {
+  function toastXP(res, askName) {
     if (typeof document === "undefined") return;
     if (!toastEl) {
       injectStyle();
@@ -257,9 +258,16 @@
     if (res.bonus) txt += " (+" + res.bonus + " badge)";
     var extra = res.badges.length ? '<div class="lb-toast-b">' + res.badges.map(function (b) { return b.icon + " " + b.name; }).join(" · ") + "</div>" : "";
     toastEl.innerHTML = '<div class="lb-toast-x">' + txt + "</div>" + extra;
+    if (askName) {
+      var nb = document.createElement("button");
+      nb.type = "button"; nb.className = "lb-toast-btn"; nb.textContent = "✏️ Choisir un pseudo";
+      nb.addEventListener("click", function () { toastEl.classList.remove("show"); LB.openProfile("profil"); });
+      toastEl.appendChild(nb);
+    }
+    toastEl.classList.toggle("lb-toast-ask", !!askName);
     toastEl.classList.add("show");
     clearTimeout(toastEl._t);
-    toastEl._t = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+    toastEl._t = setTimeout(function () { toastEl.classList.remove("show"); }, askName ? 7000 : 2600);
   }
 
   // =========================================================================
@@ -273,7 +281,7 @@
       + '.lb-overlay.lb-hidden{display:none;}'
       + '.lb-card{background:var(--panel,#13293d);border:1px solid var(--line,var(--sea-line,#234a6b));border-radius:18px;padding:18px;width:100%;max-width:460px;max-height:90vh;overflow:auto;box-shadow:0 16px 50px rgba(0,0,0,.55);color:var(--text,#e6f1ff);font-family:inherit;}'
       + '.lb-tabs{display:flex;gap:6px;margin-bottom:14px;}'
-      + '.lb-tab{flex:1;text-align:center;padding:9px 4px;border-radius:10px;background:var(--panel-2,#1b3a54);color:var(--muted,#8ea9c1);border:1px solid var(--line,#234a6b);font-weight:600;font-size:.82rem;cursor:pointer;}'
+      + '.lb-tab{flex:1 1 auto;min-width:0;white-space:nowrap;font-family:inherit;text-align:center;padding:9px 4px;border-radius:10px;background:var(--panel-2,#1b3a54);color:var(--muted,#8ea9c1);border:1px solid var(--line,#234a6b);font-weight:600;font-size:.82rem;cursor:pointer;}'
       + '.lb-tab.on{background:linear-gradient(135deg,var(--accent,#38bdf8),#0ea5e9);color:#04263b;border:none;}'
       + '.lb-h{text-align:center;font-size:1.05rem;font-weight:700;margin:4px 0 10px;}'
       + '.lb-src{text-align:center;font-size:.72rem;color:var(--muted,#8ea9c1);margin-bottom:12px;}'
@@ -321,7 +329,9 @@
       + '.lb-toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(20px);z-index:1200;background:rgba(6,15,26,.92);border:1px solid var(--good,#34d399);border-radius:14px;padding:10px 18px;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;}'
       + '.lb-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}'
       + '.lb-toast-x{font-weight:800;color:var(--good,#34d399);}'
-      + '.lb-toast-b{font-size:.75rem;color:var(--gold,#fbbf24);margin-top:2px;}';
+      + '.lb-toast-b{font-size:.75rem;color:var(--gold,#fbbf24);margin-top:2px;}'
+      + '.lb-toast.show.lb-toast-ask{pointer-events:auto;}'
+      + '.lb-toast-btn{margin-top:8px;white-space:nowrap;padding:8px 14px;border-radius:10px;border:1px solid var(--line,var(--sea-line,#234a6b));background:var(--panel-2,#1b3a54);color:var(--text,#e6f1ff);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;}';
     var s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);
   }
 
@@ -354,8 +364,9 @@
   function render() {
     cardEl.innerHTML = "";
     var tabs = el("div", "lb-tabs");
-    [["profil", "Profil"], ["badges", "Badges"], ["classement", "Classement"], ["auj", "Auj."]].forEach(function (t) {
-      var b = el("div", "lb-tab" + (curTab === t[0] ? " on" : ""), t[1]);
+    [["profil", "Profil"], ["badges", "Badges"], ["classement", "Classement"], ["auj", "Aujourd'hui"]].forEach(function (t) {
+      var b = el("button", "lb-tab" + (curTab === t[0] ? " on" : ""), t[1]);
+      b.type = "button";
       b.addEventListener("click", function () { curTab = t[0]; render(); });
       tabs.appendChild(b);
     });
@@ -456,7 +467,7 @@
     function fill() {
       place.textContent = "Chargement…"; list.innerHTML = "";
       LB.ranking(20).then(function (res) {
-        src.innerHTML = res.source === "online" ? "Classement <b>mondial</b> · par XP" : "Classement local (branche Firebase pour le partage)";
+        src.innerHTML = res.source === "online" ? "Classement <b>mondial</b> · par XP" : "Classement sur cet appareil (hors ligne)";
         place.innerHTML = res.rank ? ('Ta place : <b>#' + res.rank + "</b> sur " + res.total + " joueurs") : ("sur " + res.total + " joueurs");
         if (!res.list.length) { list.appendChild(el("div", "lb-empty", "Aucun joueur pour l'instant.")); return; }
         res.list.forEach(function (v, i) {
@@ -477,7 +488,7 @@
     var list = el("div");
     body.appendChild(head); body.appendChild(src); body.appendChild(el("div", "lb-sec", "<span>Top du jour</span>")); body.appendChild(list);
     LB.daily(10).then(function (res) {
-      src.innerHTML = res.source === "online" ? "Activité de la <b>communauté</b> aujourd'hui" : "Branche Firebase pour le suivi communautaire";
+      src.innerHTML = res.source === "online" ? "Activité de la <b>communauté</b> aujourd'hui" : "Hors ligne : l'activité de la communauté s'affichera dès que la connexion revient.";
       head.innerHTML = "<b>" + res.plays + "</b> parties jouées aujourd'hui";
       if (!res.list.length) { list.appendChild(el("div", "lb-empty", "Personne n'a encore joué aujourd'hui.")); return; }
       res.list.forEach(function (v, i) {

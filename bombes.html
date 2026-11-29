@@ -31,11 +31,11 @@
     padding: 12px 12px 30px; min-height: 100vh;
   }
   a.home-link {
-    position: fixed; top: 10px; left: 12px; z-index: 5;
+    position: absolute; top: 10px; left: 12px; z-index: 5;
     color: var(--muted); text-decoration: none; font-size: .85rem; font-weight: 600;
   }
   .corner-btn {
-    position: fixed; top: 8px; right: 12px; z-index: 5;
+    position: absolute; top: 8px; right: 12px; z-index: 5;
     background: var(--panel); color: var(--text);
     border: 1px solid var(--line); border-radius: 10px;
     padding: 7px 12px; font-size: .95rem; font-weight: 600; cursor: pointer;
@@ -68,7 +68,7 @@
 
   .board-wrap { position: relative; }
   #board {
-    display: grid; gap: 2px; background: var(--line);
+    display: grid; gap: 0; background: var(--border);
     border: 3px solid var(--border); border-radius: 12px; overflow: hidden;
     width: min(92vw, 440px); box-shadow: 0 10px 34px rgba(0,0,0,.4);
     touch-action: manipulation;
@@ -390,13 +390,16 @@
         cell.className = "cell";
         var reg = puzzle.region[r][c];
         cell.style.background = palette[reg];
-        // Bordures épaisses entre régions différentes
+        // Bordures épaisses (2 px de chaque côté = 4 px) entre régions différentes ;
+        // le bord extérieur est déjà tracé par la bordure de la grille, et un trait
+        // fin sépare les cases d'une même région. Les cases gardent toutes la même taille.
         var sh = [];
-        if (r === 0 || puzzle.region[r - 1][c] !== reg) sh.push("inset 0 3px 0 var(--border)");
-        if (r === N - 1 || puzzle.region[r + 1][c] !== reg) sh.push("inset 0 -3px 0 var(--border)");
-        if (c === 0 || puzzle.region[r][c - 1] !== reg) sh.push("inset 3px 0 0 var(--border)");
-        if (c === N - 1 || puzzle.region[r][c + 1] !== reg) sh.push("inset -3px 0 0 var(--border)");
-        if (sh.length) cell.style.boxShadow = sh.join(",");
+        if (r > 0 && puzzle.region[r - 1][c] !== reg) sh.push("inset 0 2px 0 var(--border)");
+        if (r < N - 1 && puzzle.region[r + 1][c] !== reg) sh.push("inset 0 -2px 0 var(--border)");
+        if (c > 0 && puzzle.region[r][c - 1] !== reg) sh.push("inset 2px 0 0 var(--border)");
+        if (c < N - 1 && puzzle.region[r][c + 1] !== reg) sh.push("inset -2px 0 0 var(--border)");
+        sh.push("inset 0 0 0 .5px rgba(11,22,34,.35)");
+        cell.style.boxShadow = sh.join(",");
         var mk = document.createElement("span");
         mk.className = "mark";
         cell.appendChild(mk);
@@ -414,7 +417,7 @@
     requestAnimationFrame(function () {
       var w = board.clientWidth;
       if (!w) return;
-      var cellPx = (w - 6 - (N - 1) * 2) / N;
+      var cellPx = w / N;
       board.style.fontSize = Math.max(12, Math.floor(cellPx * 0.56)) + "px";
     });
   }
