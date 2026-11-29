@@ -57,7 +57,7 @@
     return {
       id: LB.getPlayerId(), name: LB.getName() || "", xp: 0, emblem: "",
       plays: 0, wins: 0,
-      games: { snake: { plays: 0, best: 0 }, bataille: { plays: 0, wins: 0, bestScore: 0 }, golf: { plays: 0, best: 0 } },
+      games: { snake: { plays: 0, best: 0 }, bataille: { plays: 0, wins: 0, bestScore: 0 }, golf: { plays: 0, best: 0 }, bombes: { plays: 0, wins: 0, level: 1, maxSize: 0 } },
       flags: {}, badges: {}, created: Date.now(), updated: Date.now(),
     };
   }
@@ -69,6 +69,7 @@
         p.games.snake = p.games.snake || { plays: 0, best: 0 };
         p.games.bataille = p.games.bataille || { plays: 0, wins: 0, bestScore: 0 };
         p.games.golf = p.games.golf || { plays: 0, best: 0 };
+        p.games.bombes = p.games.bombes || { plays: 0, wins: 0, level: 1, maxSize: 0 };
         p.name = LB.getName() || p.name || "";
         return p;
       }
@@ -120,8 +121,12 @@
       return 12; // participation
     },
     golf: function (d) { return Math.max(20, Math.round(240 - (d.strokes || 36) * 4)); },
+    bombes: function (d) { return d.win ? Math.round(24 + (d.size || 5) * 7 + (d.level || 1)) : 0; },
   };
-  function isWin(game, d) { return game === "bataille" ? !!d.win : (game === "golf"); }
+  function isWin(game, d) {
+    if (game === "bataille" || game === "bombes") return !!d.win;
+    return game === "golf";
+  }
 
   // =========================================================================
   //  Badges
@@ -142,6 +147,9 @@
     { cat: "Bataille", id: "redoutable", name: "Redoutable", icon: "🎯", desc: "Gagner en moins de 25 coups", test: function (p) { return !!p.flags.bataille_rapide; } },
     { cat: "Golf", id: "sous_le_par", name: "Sous le par", icon: "⛳", desc: "Parcours en moins de 27 coups", test: function (p) { return p.games.golf.best > 0 && p.games.golf.best < 27; } },
     { cat: "Golf", id: "trou_en_un", name: "Trou en un", icon: "🕳️", desc: "Rentrer un trou en 1 coup", test: function (p) { return !!p.flags.golf_hio; } },
+    { cat: "Bombes", id: "artificier", name: "Artificier", icon: "💣", desc: "Résoudre une grille Bombes", test: function (p) { return (p.games.bombes && p.games.bombes.wins > 0); }, goal: function (p) { return [(p.games.bombes && p.games.bombes.wins) || 0, 1]; } },
+    { cat: "Bombes", id: "demineur", name: "Démineur", icon: "🧨", desc: "Atteindre le niveau 5 à Bombes", test: function (p) { return (p.games.bombes && p.games.bombes.level >= 5); }, goal: function (p) { return [(p.games.bombes && p.games.bombes.level) || 1, 5]; } },
+    { cat: "Bombes", id: "chef_artificier", name: "Chef artificier", icon: "🎆", desc: "Résoudre une grille 9×9", test: function (p) { return (p.games.bombes && p.games.bombes.maxSize >= 9); }, goal: function (p) { return [(p.games.bombes && p.games.bombes.maxSize) || 0, 9]; } },
   ];
   LB.badges = BADGES;
   function recomputeBadges(p) {
@@ -174,6 +182,13 @@
     if (game === "golf") {
       if (data.strokes) g.best = g.best ? Math.min(g.best, data.strokes) : data.strokes;
       if (data.holeInOne) p.flags.golf_hio = true;
+    }
+    if (game === "bombes") {
+      if (data.win) {
+        g.wins = (g.wins || 0) + 1;
+        g.level = Math.max(g.level || 1, data.level || 1);
+        g.maxSize = Math.max(g.maxSize || 0, data.size || 0);
+      }
     }
 
     var newly = recomputeBadges(p);
@@ -398,6 +413,7 @@
     body.appendChild(el("div", "lb-xpsmall", "🐍 Snake — " + p.games.snake.plays + " parties · record " + p.games.snake.best));
     body.appendChild(el("div", "lb-xpsmall", "🚢 Bataille — " + p.games.bataille.plays + " parties · " + (p.games.bataille.wins || 0) + " victoires"));
     body.appendChild(el("div", "lb-xpsmall", "⛳ Golf — " + p.games.golf.plays + " parcours · record " + (p.games.golf.best || "—") + " coups"));
+    body.appendChild(el("div", "lb-xpsmall", "💣 Bombes — " + p.games.bombes.plays + " grilles · niveau " + (p.games.bombes.level || 1)));
   }
   function stat(v, l) { var s = el("div", "lb-stat"); s.appendChild(el("div", "v", v)); s.appendChild(el("div", "l", l)); return s; }
 

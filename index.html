@@ -12,6 +12,7 @@
     --accent: #38bdf8;
     --snake: #34d399;
     --golf: #4ade80;
+    --bombes: #f59e0b;
     --text: #e6f1ff;
     --muted: #8ea9c1;
   }
@@ -62,9 +63,11 @@
     padding: 9px 20px; border-radius: 10px;
   }
   .game-card.golf:hover { border-color: var(--golf); }
+  .game-card.bombes:hover { border-color: var(--bombes); }
   .navy .play { background: linear-gradient(135deg, var(--accent), #0ea5e9); color: #04263b; }
   .snake .play { background: linear-gradient(135deg, var(--snake), #10b981); color: #04261a; }
   .golf .play { background: linear-gradient(135deg, var(--golf), #22c55e); color: #04261a; }
+  .bombes .play { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #2a0a00; }
 
   footer { margin-top: 40px; color: var(--muted); font-size: .78rem; text-align: center; }
 </style>
@@ -94,6 +97,13 @@
     <div class="emoji">⛳</div>
     <h2>Putting Golf</h2>
     <p>Vise, dose ta force et rentre la balle dans le trou en 3D, coup après coup.</p>
+    <span class="play">Jouer →</span>
+  </a>
+
+  <a class="game-card bombes" href="bombes.html">
+    <div class="emoji">💣</div>
+    <h2>Bombes</h2>
+    <p>Place une bombe par couleur, ligne et colonne sans qu'elles se touchent. Niveaux de plus en plus durs.</p>
     <span class="play">Jouer →</span>
   </a>
 </div>
