@@ -37,7 +37,19 @@
     padding: 18px 12px 40px;
     min-height: 100%;
   }
+  a.home-link {
+    position: absolute; top: 10px; left: 12px; z-index: 5;
+    color: var(--muted); text-decoration: none; font-size: .85rem; font-weight: 600;
+  }
+  .corner-btn {
+    position: absolute; top: 8px; right: 12px; z-index: 5;
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--sea-line); border-radius: 10px;
+    padding: 7px 12px; font-size: .95rem; font-weight: 600; cursor: pointer;
+  }
+  .corner-btn:hover { border-color: var(--accent); background: #274b6b; }
   header { text-align: center; margin-bottom: 14px; }
+  @media (max-width: 600px) { header { margin-top: 34px; } }
   h1 {
     font-size: clamp(1.6rem, 5vw, 2.4rem);
     letter-spacing: 2px;
@@ -70,7 +82,7 @@
     flex: 1; text-align: center;
     background: var(--panel-2); color: var(--muted);
     border: 1px solid var(--sea-line); border-radius: 10px;
-    padding: 9px 6px; font-size: .85rem; font-weight: 600; cursor: pointer;
+    padding: 9px 6px; font-family: inherit; font-size: .85rem; font-weight: 600; cursor: pointer;
     transition: background .15s, color .15s, border-color .15s;
   }
   .seg-btn.active { background: rgba(56,189,248,.16); color: var(--text); border-color: var(--accent); }
@@ -122,6 +134,18 @@
     gap: 26px;
     justify-content: center;
     align-items: flex-start;
+  }
+  /* Téléphone, pendant la bataille : la grille où l'on tire passe en premier,
+     le message d'état reste visible, et ta flotte devient plus compacte. */
+  @media (max-width: 600px) {
+    body[data-phase="battle"] #status, body[data-phase="over"] #status {
+      position: sticky; top: 6px; z-index: 4; box-shadow: 0 6px 18px rgba(0,0,0,.45);
+    }
+    body[data-phase="battle"] .boards, body[data-phase="over"] .boards { gap: 16px; }
+    body[data-phase="battle"] #enemyWrap, body[data-phase="over"] #enemyWrap { order: -1; }
+    body[data-phase="battle"] .player .cell, body[data-phase="over"] .player .cell {
+      width: 20px; height: 20px; font-size: .6rem;
+    }
   }
   .board-wrap {
     background: var(--panel);
@@ -264,7 +288,8 @@
 </style>
 </head>
 <body>
-<a href="index.html" style="position:fixed;top:10px;left:12px;z-index:5;color:#8ea9c1;text-decoration:none;font-size:.85rem;font-weight:600;">← Accueil</a>
+<a href="index.html" class="home-link">← Accueil</a>
+<button id="btnOpenLb" class="corner-btn">🏆 Classement</button>
 <header>
   <h1>Bataille Navale</h1>
   <div class="subtitle">Coule toute la flotte adverse avant qu'elle ne coule la tienne</div>
@@ -275,10 +300,10 @@
   <div class="menu-card">
     <h2>🎯 Contre l'ordinateur</h2>
     <p>Place ta flotte et affronte une IA. Choisis le niveau de difficulté.</p>
-    <div class="seg" id="diffSeg">
-      <div class="seg-btn" data-diff="facile">Facile</div>
-      <div class="seg-btn active" data-diff="moyen">Moyen</div>
-      <div class="seg-btn" data-diff="difficile">Difficile</div>
+    <div class="seg" id="diffSeg" role="group" aria-label="Difficulté">
+      <button type="button" class="seg-btn" data-diff="facile" aria-pressed="false">Facile</button>
+      <button type="button" class="seg-btn active" data-diff="moyen" aria-pressed="true">Moyen</button>
+      <button type="button" class="seg-btn" data-diff="difficile" aria-pressed="false">Difficile</button>
     </div>
     <div class="diff-note" id="diffNote"></div>
     <div class="menu-foot">
@@ -296,10 +321,6 @@
     <div class="menu-foot">
       <button class="primary" id="btnPlayPvp">Jouer</button>
     </div>
-  </div>
-
-  <div class="menu-foot">
-    <button id="btnOpenLb">🏆 Classement</button>
   </div>
 </div>
 
@@ -407,7 +428,7 @@
   // ---- State ----
   let mode = "cpu";          // cpu | pvp
   let difficulty = "moyen";
-  let phase = "menu";        // menu | placement | battle | over
+  let phase = "menu"; document.body.dataset.phase = phase;        // menu | placement | battle | over
   let orientation = "H";
   let placeIndex = 0;
   let busy = false;
@@ -911,7 +932,7 @@
   function checkWin(atk) {
     const def = other(atk);
     if (sides[def].ships.every(s => s.hits >= s.size)) {
-      phase = "over";
+      phase = "over"; document.body.dataset.phase = phase;
       busy = false;
       render(); // reveal
       endGame(atk);
@@ -978,7 +999,7 @@
   }
 
   function beginPlacement() {
-    phase = "placement";
+    phase = "placement"; document.body.dataset.phase = phase;
     placeIndex = 0;
     orientation = "H";
     btnRotate.textContent = "Pivoter (R) — Horizontal";
@@ -1005,7 +1026,7 @@
   }
 
   function enterBattle() {
-    phase = "battle";
+    phase = "battle"; document.body.dataset.phase = phase;
     attacker = "A";
     setControls("battle");
     if (mode === "cpu") {
@@ -1030,7 +1051,7 @@
   }
 
   function backToMenu() {
-    phase = "menu";
+    phase = "menu"; document.body.dataset.phase = phase;
     busy = false;
     hideAll();
     gameEl.classList.add("hidden");
@@ -1128,7 +1149,10 @@
     const b = e.target.closest(".seg-btn");
     if (!b) return;
     difficulty = b.dataset.diff;
-    diffSeg.querySelectorAll(".seg-btn").forEach(x => x.classList.toggle("active", x === b));
+    diffSeg.querySelectorAll(".seg-btn").forEach(x => {
+      x.classList.toggle("active", x === b);
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
     diffNote.textContent = DIFF_NOTE[difficulty];
   });
   btnPlayCpu.addEventListener("click", () => startGame("cpu"));

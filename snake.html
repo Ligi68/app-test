@@ -32,17 +32,18 @@
     padding: 14px 12px 32px; min-height: 100%;
   }
   a.home-link {
-    position: fixed; top: 10px; left: 12px; z-index: 5;
+    position: absolute; top: 10px; left: 12px; z-index: 5;
     color: var(--muted); text-decoration: none; font-size: .85rem; font-weight: 600;
   }
   .corner-btn {
-    position: fixed; top: 8px; right: 12px; z-index: 5;
+    position: absolute; top: 8px; right: 12px; z-index: 5;
     background: var(--panel); color: var(--text);
     border: 1px solid var(--grid-line); border-radius: 10px;
     padding: 7px 12px; font-size: .95rem; font-weight: 600; cursor: pointer;
   }
   .corner-btn:hover { border-color: var(--snake); background: #274b6b; }
   header { text-align: center; margin-bottom: 10px; }
+  @media (max-width: 600px) { header { margin-top: 34px; } }
   h1 {
     font-size: clamp(1.6rem, 5vw, 2.4rem); letter-spacing: 2px; text-transform: uppercase;
     background: linear-gradient(90deg, var(--snake), #6ee7b7);

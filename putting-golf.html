@@ -30,17 +30,23 @@
   #stage { position: fixed; inset: 0; }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  a.home-link {
-    position: fixed; top: 12px; left: 14px; z-index: 10;
+  /* ---- Barre du haut : Accueil, stats, Classement ---- */
+  #topbar {
+    position: fixed; top: 12px; left: 14px; right: 14px; z-index: 10;
+    display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px;
+    pointer-events: none;
+  }
+  #topbar > * { pointer-events: auto; }
+  a.home-link, .corner-btn {
     color: var(--text); text-decoration: none; font-size: .85rem; font-weight: 600;
     background: rgba(13,27,42,.6); padding: 6px 12px; border-radius: 10px;
     border: 1px solid var(--line); backdrop-filter: blur(4px);
   }
-
-  /* ---- HUD (2D overlay) ---- */
-  #hud {
-    position: fixed; top: 12px; right: 14px; z-index: 8;
-    display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;
+  #hud { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+  @media (max-width: 600px) {
+    .corner-btn { margin-left: auto; }
+    #hud { order: 3; flex-basis: 100%; justify-content: center; margin-left: 0; }
+    #hud .stat { flex: 1 1 0; min-width: 0; padding: 5px 6px; }
   }
   .stat {
     background: rgba(13,27,42,.6); border: 1px solid var(--line);
@@ -122,6 +128,7 @@
 <body>
 <div id="stage"><canvas id="canvas"></canvas></div>
 
+<div id="topbar">
 <a href="index.html" class="home-link">← Accueil</a>
 
 <div id="hud">
@@ -129,6 +136,9 @@
   <div class="stat"><div class="num" id="sStrokes">0</div><div class="lbl">Coups</div></div>
   <div class="stat"><div class="num" id="sTotal">0</div><div class="lbl">Parcours</div></div>
   <div class="stat"><div class="num best" id="sBest">—</div><div class="lbl">Record trou</div></div>
+</div>
+
+<button id="btnLb" class="corner-btn">🏆 Classement</button>
 </div>
 
 <div id="hint">Tire la balle vers l'arrière puis relâche pour putter · Plus tu tires loin, plus c'est puissant · Gare aux pentes, bunkers et rochers !</div>
@@ -156,7 +166,6 @@
   <button id="btnLbStart">🏆 Classement</button>
 </div>
 
-<button id="btnLb" style="position:fixed;top:12px;left:120px;z-index:10;background:rgba(13,27,42,.6);border:1px solid var(--line);color:var(--text);padding:6px 12px;border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer;backdrop-filter:blur(4px);">🏆</button>
 
 <!-- Classement partagé -->
 <script src="./leaderboard.js"></script>
