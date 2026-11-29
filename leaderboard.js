@@ -134,7 +134,7 @@
   var BADGES = [
     { cat: "Débuts", id: "premier_pas", name: "Premier pas", icon: "🎯", desc: "Jouer une partie", test: function (p) { return p.plays >= 1; }, goal: function (p) { return [p.plays, 1]; } },
     { cat: "Débuts", id: "premiere_victoire", name: "Première victoire", icon: "🏆", desc: "Gagner une partie", test: function (p) { return p.wins >= 1; }, goal: function (p) { return [p.wins, 1]; } },
-    { cat: "Débuts", id: "touche_a_tout", name: "Touche-à-tout", icon: "🧭", desc: "Jouer aux 3 jeux", test: function (p) { return p.games.snake.plays > 0 && p.games.bataille.plays > 0 && p.games.golf.plays > 0; }, goal: function (p) { return [(p.games.snake.plays > 0) + (p.games.bataille.plays > 0) + (p.games.golf.plays > 0), 3]; } },
+    { cat: "Débuts", id: "touche_a_tout", name: "Touche-à-tout", icon: "🧭", desc: "Jouer aux 4 jeux", test: function (p) { return p.games.snake.plays > 0 && p.games.bataille.plays > 0 && p.games.golf.plays > 0 && p.games.bombes.plays > 0; }, goal: function (p) { return [(p.games.snake.plays > 0) + (p.games.bataille.plays > 0) + (p.games.golf.plays > 0) + (p.games.bombes.plays > 0), 4]; } },
     { cat: "Volume", id: "habitue", name: "Habitué", icon: "🎖️", desc: "10 parties jouées", test: function (p) { return p.plays >= 10; }, goal: function (p) { return [p.plays, 10]; } },
     { cat: "Volume", id: "pilier", name: "Pilier", icon: "🏛️", desc: "50 parties jouées", test: function (p) { return p.plays >= 50; }, goal: function (p) { return [p.plays, 50]; } },
     { cat: "Volume", id: "centurion", name: "Centurion", icon: "💯", desc: "100 parties jouées", test: function (p) { return p.plays >= 100; }, goal: function (p) { return [p.plays, 100]; } },
@@ -326,7 +326,7 @@
       + '.lb-place b{color:var(--accent,#38bdf8);font-size:1.5rem;}'
       + '.lb-empty{text-align:center;color:var(--muted,#8ea9c1);padding:16px;font-size:.85rem;}'
       + '.lb-desc{text-align:center;font-size:.8rem;color:var(--muted,#8ea9c1);min-height:1.1em;margin-bottom:8px;}'
-      + '.lb-toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(20px);z-index:1200;background:rgba(6,15,26,.92);border:1px solid var(--good,#34d399);border-radius:14px;padding:10px 18px;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;}'
+      + '.lb-toast{position:fixed;left:50%;top:56px;max-width:calc(100vw - 24px);transform:translateX(-50%) translateY(-20px);z-index:1200;background:rgba(6,15,26,.92);border:1px solid var(--good,#34d399);border-radius:14px;padding:10px 18px;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;}'
       + '.lb-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}'
       + '.lb-toast-x{font-weight:800;color:var(--good,#34d399);}'
       + '.lb-toast-b{font-size:.75rem;color:var(--gold,#fbbf24);margin-top:2px;}'

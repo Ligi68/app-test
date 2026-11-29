@@ -22,7 +22,8 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     height: 100%;
-    background: radial-gradient(circle at 30% 10%, #1b3a54, var(--bg));
+    /* Fond fixe et non répété : plus de cassure quand la page dépasse l'écran */
+    background: var(--bg) radial-gradient(circle at 30% 10%, #1b3a54, var(--bg)) no-repeat fixed;
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -112,6 +113,34 @@
   .dpad .down { grid-column: 2; grid-row: 3; }
 
   footer { margin-top: 22px; color: var(--muted); font-size: .78rem; text-align: center; max-width: 420px; }
+
+  /* Téléphone court (portrait) : on gagne de la hauteur pour garder le plateau entier */
+  @media (orientation: portrait) and (max-height: 760px) {
+    .subtitle { display: none; }
+    .scorebar { margin: 4px 0 8px; }
+    .dpad { margin-top: 8px; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); gap: 6px; }
+    .dpad button { width: 50px; height: 50px; }
+    .controls { margin-top: 8px; }
+  }
+  /* Téléphone à l'horizontale : commandes à gauche, plateau à droite */
+  @media (orientation: landscape) and (max-height: 500px) {
+    body {
+      display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto 1fr auto;
+      column-gap: 28px; justify-content: center; align-content: center; padding: 10px 12px;
+    }
+    header { grid-column: 1; grid-row: 1; margin: 34px 0 2px; }
+    .subtitle, footer { display: none; }
+    .scorebar { grid-column: 1; grid-row: 2; margin: 4px 0; }
+    .dpad {
+      grid-column: 1; grid-row: 3; margin-top: 6px; align-content: center;
+      grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 6px;
+    }
+    .dpad button { width: 44px; height: 44px; font-size: 1.1rem; }
+    .controls { grid-column: 1; grid-row: 4; margin-top: 6px; }
+    .controls button { padding: 8px 12px; }
+    .board-wrap { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+    .corner-btn { left: 96px; right: auto; padding: 5px 10px; font-size: .85rem; }
+  }
   kbd { background: var(--panel-2); border: 1px solid var(--grid-line); border-radius: 4px; padding: 1px 6px; font-size: .75rem; }
 </style>
 </head>
@@ -188,8 +217,19 @@
   bestEl.textContent = best;
 
   // ---- Responsive sizing ----
+  // Le plateau tient en largeur ET en hauteur : les stats, les flèches et les
+  // boutons restent à l'écran pendant la partie (petits téléphones, horizontal).
+  const LANDSCAPE = window.matchMedia("(orientation: landscape) and (max-height: 500px)");
   function resize() {
-    const target = Math.min(window.innerWidth - 48, 440);
+    let byHeight;
+    if (LANDSCAPE.matches) {
+      byHeight = window.innerHeight - 46;
+    } else {
+      const ctrl = document.querySelector(".controls");
+      const other = ctrl.getBoundingClientRect().bottom + window.scrollY - canvas.getBoundingClientRect().height;
+      byHeight = window.innerHeight - other - 10;
+    }
+    const target = Math.min(window.innerWidth - 48, 440, Math.max(byHeight, 12 * COLS));
     cell = Math.max(12, Math.floor(target / COLS));
     const px = cell * COLS;
     canvas.width = px;
