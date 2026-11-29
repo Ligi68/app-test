@@ -85,7 +85,7 @@
     font-size: .92rem; border-radius: 10px; cursor: pointer; font-weight: 600;
     transition: transform .08s, background .15s, border-color .15s;
   }
-  button:hover:not(:disabled) { background: #274b6b; border-color: var(--snake); }
+  button:not(.primary):hover:not(:disabled) { background: #274b6b; border-color: var(--snake); }
   button:active:not(:disabled) { transform: translateY(1px); }
   button.primary { background: linear-gradient(135deg, var(--snake), #10b981); color: #04261a; border: none; }
   button.primary:hover { filter: brightness(1.08); }
@@ -105,6 +105,8 @@
     display: flex; align-items: center; justify-content: center;
   }
   .dpad .up { grid-column: 2; grid-row: 1; }
+  /* Souris + clavier : pas besoin des flèches à l'écran */
+  @media (hover: hover) and (pointer: fine) { .dpad { display: none; } }
   .dpad .left { grid-column: 1; grid-row: 2; }
   .dpad .right { grid-column: 3; grid-row: 2; }
   .dpad .down { grid-column: 2; grid-row: 3; }
