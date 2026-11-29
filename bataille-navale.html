@@ -226,7 +226,7 @@
     font-weight: 600;
     transition: transform .08s, background .15s, border-color .15s;
   }
-  button:hover:not(:disabled) { background: #274b6b; border-color: var(--accent); }
+  button:not(.primary):hover:not(:disabled) { background: #274b6b; border-color: var(--accent); }
   button:active:not(:disabled) { transform: translateY(1px); }
   button:disabled { opacity: .4; cursor: not-allowed; }
   button.primary { background: linear-gradient(135deg, var(--accent), #0ea5e9); color: #04263b; border: none; }
@@ -711,7 +711,7 @@
       setStatus("Flotte prête ! Clique sur le bouton pour continuer.", "turn-you");
       btnStart.disabled = false;
     } else {
-      setStatus("Place le " + SHIPS[placeIndex].name + " (" + SHIPS[placeIndex].size + " cases).", "turn-you");
+      setStatus(placeMsg(placeIndex), "turn-you");
     }
   }
   function randomizeCurrent() {
@@ -1009,7 +1009,14 @@
       ? "Démarrer la bataille"
       : (currentPlacer === "A" ? "Joueur suivant →" : "Commencer la bataille");
     render();
-    setStatus("Place le " + SHIPS[0].name + " (" + SHIPS[0].size + " cases) — " + sides[currentPlacer].name + ".", "turn-you");
+    setStatus(placeMsg(0), "turn-you");
+  }
+
+  // « Place ton porte-avions (5 cases) » ; à 2 joueurs, préfixé du nom de qui place.
+  function placeMsg(i) {
+    const s = SHIPS[i];
+    const txt = "lace ton " + s.name.toLowerCase() + " (" + s.size + " cases)";
+    return mode === "pvp" ? sides[currentPlacer].name + ", p" + txt : "P" + txt;
   }
 
   function onPrimary() {

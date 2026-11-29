@@ -105,7 +105,7 @@
     font-size: .9rem; border-radius: 10px; cursor: pointer; font-weight: 600;
     transition: transform .08s, background .15s, border-color .15s;
   }
-  button:hover:not(:disabled) { background: #274b6b; border-color: var(--accent); }
+  button:not(.primary):hover:not(:disabled) { background: #274b6b; border-color: var(--accent); }
   button:active:not(:disabled) { transform: translateY(1px); }
   button.primary { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #2a0a00; border: none; }
   button.primary:hover { filter: brightness(1.08); }

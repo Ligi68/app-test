@@ -57,9 +57,9 @@
   .game-card.snake:hover { border-color: var(--snake); }
   .game-card .emoji { font-size: 3.4rem; line-height: 1; }
   .game-card h2 { font-size: 1.35rem; letter-spacing: 1px; }
-  .game-card p { color: var(--muted); font-size: .85rem; line-height: 1.4; }
+  .game-card p { color: var(--muted); font-size: .85rem; line-height: 1.4; margin-bottom: 8px; }
   .game-card .play {
-    margin-top: 8px; font-weight: 700; font-size: .9rem;
+    margin-top: auto; font-weight: 700; font-size: .9rem;
     padding: 9px 20px; border-radius: 10px;
   }
   .game-card.golf:hover { border-color: var(--golf); }
@@ -69,10 +69,20 @@
   .golf .play { background: linear-gradient(135deg, var(--golf), #22c55e); color: #04261a; }
   .bombes .play { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #2a0a00; }
 
+  .corner-btn {
+    position: absolute; top: 8px; right: 12px; z-index: 5;
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--sea-line); border-radius: 10px;
+    padding: 7px 12px; font-family: inherit; font-size: .95rem; font-weight: 600; cursor: pointer;
+  }
+  .corner-btn:hover { border-color: var(--accent); background: #274b6b; }
+  @media (max-width: 600px) { header { margin-top: 22px; } }
+
   footer { margin-top: 40px; color: var(--muted); font-size: .78rem; text-align: center; }
 </style>
 </head>
 <body>
+<button id="btnProfile" class="corner-btn">🏆 Profil</button>
 <header>
   <h1>Mes Jeux</h1>
   <div class="subtitle">Choisis un jeu et amuse-toi 🎮</div>
@@ -109,5 +119,14 @@
 </div>
 
 <footer>Des jeux dans le navigateur — aucune installation nécessaire.</footer>
+<script src="leaderboard.js"></script>
+<script>
+(function () {
+  "use strict";
+  document.getElementById("btnProfile").addEventListener("click", function () {
+    if (window.LB) LB.openProfile("profil");
+  });
+})();
+</script>
 </body>
 </html>
