@@ -57,16 +57,23 @@
   .stat .num.best { color: var(--gold); }
   .stat .lbl { font-size: .62rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
 
+  /* Aide et jauge posées sur un fond sombre, comme les stats : lisibles sur le gazon */
   #hint {
-    position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); z-index: 8;
-    color: var(--muted); font-size: .8rem; text-align: center; width: 92%; max-width: 480px;
-    pointer-events: none; text-shadow: 0 1px 4px rgba(0,0,0,.6);
+    position: fixed; bottom: 104px; left: 50%; transform: translateX(-50%); z-index: 8;
+    color: var(--text); font-size: .8rem; line-height: 1.4; text-align: center;
+    width: max-content; max-width: min(92vw, 480px);
+    background: rgba(13,27,42,.78); border: 1px solid var(--line); border-radius: 10px;
+    padding: 7px 12px; backdrop-filter: blur(4px);
+    pointer-events: none; transition: opacity .4s;
   }
+  #hint.gone { opacity: 0; }
 
   /* Power gauge */
   #power {
-    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 8;
-    width: min(78vw, 420px);
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 8;
+    width: min(86vw, 444px);
+    background: rgba(13,27,42,.78); border: 1px solid var(--line); border-radius: 12px;
+    padding: 7px 12px 10px; backdrop-filter: blur(4px);
   }
   #power .label { display: flex; justify-content: space-between; font-size: .68rem; color: var(--muted);
     text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; padding: 0 2px; }
@@ -177,10 +184,16 @@
 
   if (!window.THREE) {
     document.getElementById("startOverlay").innerHTML =
-      '<div class="sub">Impossible de charger le moteur 3D (vendor/three.min.js).</div>';
+      '<div class="big">😕</div>' +
+      '<div class="msg">Le jeu n\'a pas pu se charger.</div>' +
+      '<div class="sub">Vérifie ta connexion puis recharge la page.</div>' +
+      '<button class="primary" id="btnReload">Recharger</button>' +
+      '<a href="index.html" class="home-link">← Accueil</a>';
+    document.getElementById("btnReload").addEventListener("click", function () { location.reload(); });
     return;
   }
   const THREE = window.THREE;
+  const hintEl = document.getElementById("hint");
   const rand = (a, b) => a + Math.random() * (b - a);
 
   // ---------- Constantes de jeu ----------
@@ -542,6 +555,7 @@
     aiming = false; phase = "rolling";
     strokesHole++; strokesTotal++;
     updateHUD(); sndPutt(power);
+    hintEl.classList.add("gone"); // l'aide a servi : elle libère le green
   }
 
   // ---------- Physique ----------

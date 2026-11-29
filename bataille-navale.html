@@ -25,7 +25,8 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     height: 100%;
-    background: radial-gradient(circle at 30% 10%, #1b3a54, var(--bg));
+    /* Fond fixe et non répété : plus de cassure quand la page dépasse l'écran */
+    background: var(--bg) radial-gradient(circle at 30% 10%, #1b3a54, var(--bg)) no-repeat fixed;
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -146,6 +147,17 @@
     body[data-phase="battle"] .player .cell, body[data-phase="over"] .player .cell {
       width: 20px; height: 20px; font-size: .6rem;
     }
+    /* Placement : seule ta grille sert, les boutons restent à portée */
+    body[data-phase="placement"] #enemyWrap { display: none; }
+    body[data-phase="placement"] .controls {
+      position: sticky; bottom: 0; z-index: 4; width: calc(100% + 24px); margin: 12px -12px 0;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(13,27,42,.94); border-top: 1px solid var(--sea-line); backdrop-filter: blur(6px);
+    }
+    /* Fin de partie : résultat puis Rejouer / Menu, avant les grilles */
+    body[data-phase="over"] #status { order: -3; }
+    body[data-phase="over"] .scorebar { order: -2; }
+    body[data-phase="over"] .controls { order: -1; margin: 0 0 16px; }
   }
   .board-wrap {
     background: var(--panel);
@@ -240,6 +252,7 @@
   }
   .fleet-item.active { color: var(--text); background: rgba(56,189,248,.14); outline: 1px solid var(--accent); }
   .fleet-item.done { color: var(--good); text-decoration: line-through; opacity: .7; }
+  .fleet-item.lost { color: var(--hit); text-decoration: line-through; opacity: .85; }
   .fleet-item .pips { display: flex; gap: 2px; margin-left: auto; }
   .pip { width: 9px; height: 9px; border-radius: 2px; background: var(--ship); }
   .pip.gone { background: var(--hit); }
@@ -371,7 +384,7 @@
     <button id="btnRotate">Pivoter (R) — Horizontal</button>
     <button id="btnRandom">Placement aléatoire</button>
     <button id="btnStart" class="primary" disabled>Démarrer la bataille</button>
-    <button id="btnReset" class="hidden">Rejouer</button>
+    <button id="btnReset" class="primary hidden">Rejouer</button>
     <button id="btnMenu">Menu</button>
   </div>
 
@@ -651,7 +664,8 @@
         if (i < placeIndex) item.classList.add("done");
         else if (i === placeIndex) item.classList.add("active");
       } else if (sunk) {
-        item.classList.add("done");
+        // Navire adverse coulé = bonne nouvelle (vert) ; le tien = perte (rouge)
+        item.classList.add(hideNames ? "done" : "lost");
       }
       const label = document.createElement("span");
       label.textContent = (hideNames && !sunk) ? ("Navire inconnu (" + s.size + ")") : (s.name + " (" + s.size + ")");

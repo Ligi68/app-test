@@ -21,7 +21,8 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     min-height: 100%;
-    background: radial-gradient(circle at 30% 10%, #1b3a54, var(--bg));
+    /* Fond fixe et non répété : plus de cassure quand la page dépasse l'écran */
+    background: var(--bg) radial-gradient(circle at 30% 10%, #1b3a54, var(--bg)) no-repeat fixed;
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
